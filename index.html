@@ -3,348 +3,872 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nutrition Shop Manager</title>
+  <title>Herbalife Nutrition Club — Zoho Catalyst App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #182230;
-      --muted: #667085;
-      --primary: #1570ef;
-      --primary-hover: #175cd3;
-      --success: #067647;
-      --danger: #b42318;
-      --border: #d0d5dd;
+      --sidebar-bg: #111927;
+      --sidebar-hover: #1e293b;
+      --sidebar-active: #0ea5e9;
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      background: #101828; color: #fff; padding: 14px 20px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Creator-Style Left Sidebar */
+    .sidebar {
+      width: 250px; background: var(--sidebar-bg); color: #f8fafc;
+      display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.25s ease;
     }
-    header h1 { margin: 0; font-size: 18px; }
-    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .nav button {
-      background: #1d2939; color: #fff; border: 1px solid #344054;
-      padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    .brand {
+      padding: 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 11px;
     }
-    .nav button.active { background: var(--primary); border-color: var(--primary); }
-    main { max-width: 1050px; margin: 20px auto; padding: 0 16px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(16,24,40,0.05);
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff;
     }
-    .card h2 { margin: 0 0 14px; font-size: 17px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #344054; }
-    input, select {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
-      border-radius: 6px; font-size: 14px; background: #fff;
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+
+    .nav-section { padding: 14px 12px 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+    .nav-list { list-style: none; margin: 0; padding: 0 10px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      background: transparent; border: none; color: #cbd5e1;
+      padding: 10px 12px; border-radius: 8px; cursor: pointer;
+      font-size: 13.5px; font-weight: 500; text-align: left; transition: all 0.15s;
     }
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active { background: rgba(14, 165, 233, 0.16); color: #38bdf8; font-weight: 600; border-left: 3px solid #38bdf8; }
+    .nav-btn svg { width: 17px; height: 17px; opacity: 0.85; flex-shrink: 0; }
+
+    .sidebar-footer {
+      margin-top: auto; padding: 14px; border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px; color: #94a3b8;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; margin-top: 6px;
+    }
+    .status-pill.live { background: rgba(16,185,129,0.15); color: #34d399; }
+    .status-pill.demo { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    /* Main Workspace */
+    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 10px; cursor: pointer; font-size: 16px;
+    }
+    .page-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .page-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .content { padding: 22px 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
     .hidden { display: none !important; }
+
+    /* Creator Card & Form Controls */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      margin-bottom: 20px; overflow: hidden;
+    }
+    .card-header {
+      padding: 15px 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fafbfc;
+    }
+    .card-header h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .card-body { padding: 20px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .field label {
+      display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 6px;
+    }
+    .req { color: var(--danger); }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px;
+      font-size: 13.5px; color: var(--text); background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    input[readonly] { background: #f8fafc; color: #475569; }
+
+    /* Type Segmented Toggle */
+    .type-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .type-option {
+      border: 1.5px solid var(--border); border-radius: 9px; padding: 12px 14px;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.15s;
+      background: #fff;
+    }
+    .type-option:hover { border-color: #94a3b8; }
+    .type-option.selected { border-color: var(--primary); background: var(--primary-light); }
+    .type-option strong { display: block; font-size: 13.5px; }
+    .type-option span { font-size: 11.5px; color: var(--muted); }
+
+    /* Creator Subform Table */
+    .subform-wrap {
+      margin-top: 18px; border: 1px solid #cbd5e1; border-radius: 9px; overflow: hidden; background: #fff;
+    }
+    .subform-head {
+      background: #f1f5f9; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #cbd5e1; font-size: 13px; font-weight: 600;
+    }
+    .subform-table { width: 100%; border-collapse: collapse; }
+    .subform-table th {
+      background: #f8fafc; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em;
+      color: var(--muted); padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .subform-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+
+    /* Buttons */
     .btn {
-      background: var(--primary); color: #fff; border: none; padding: 9px 14px;
-      border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 7px; font-size: 13.5px; font-weight: 600;
+      border: none; cursor: pointer; transition: all 0.15s;
     }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-secondary { background: #eef4ff; color: var(--primary); border: 1px solid #b2ccff; }
-    .btn-danger { background: #fef3f2; color: var(--danger); border: 1px solid #fecdca; }
-    .subform-box {
-      border: 1px dashed #98a2b3; border-radius: 8px; padding: 14px;
-      margin: 14px 0; background: #f9fafb;
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-soft { background: var(--primary-light); color: var(--primary-dark); }
+    .btn-soft:hover { background: #bae6fd; }
+    .btn-icon-del {
+      background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca;
+      width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-weight: 700;
     }
-    .subform-row {
-      display: grid; grid-template-columns: 1.2fr 1.6fr 0.7fr 1fr auto;
-      gap: 8px; align-items: end; margin-bottom: 10px;
+
+    /* Enhanced Dashboard KPIs & Profile Banner */
+    .profile-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; border-radius: var(--radius); padding: 18px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 18px; box-shadow: var(--shadow-md);
     }
-    @media (max-width: 720px) {
-      .subform-row { grid-template-columns: 1fr; }
+    .avatar-circle {
+      width: 48px; height: 48px; border-radius: 50%; background: #0284c7;
+      display: grid; place-items: center; font-size: 18px; font-weight: 700; color: #fff;
     }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: #fcfcfd; }
-    .kpi .label { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
-    .val.due { color: var(--danger); }
-    .val.settled { color: var(--success); }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border-bottom: 1px solid #eaecf0; padding: 9px 8px; text-align: left; }
-    th { background: #f9fafb; color: #344054; }
+    .profile-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: #cbd5e1; margin-top: 4px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+    }
+    .kpi-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--primary);
+    }
+    .kpi-card.green::before { background: var(--success); }
+    .kpi-card.red::before { background: var(--danger); }
+    .kpi-card.amber::before { background: var(--warning); }
+    .kpi-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 24px; font-weight: 700; margin: 6px 0 4px; color: var(--text); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Data Tables & Badges */
+    .table-responsive { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .data-table th {
+      background: #f8fafc; color: #475569; font-weight: 600; font-size: 12px;
+      text-transform: uppercase; letter-spacing: 0.03em; padding: 11px 14px;
+      text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; }
+    .data-table tr:hover td { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    .badge-shake { background: #e0f2fe; color: #0369a1; }
+    .badge-prod { background: #f3e8ff; color: #7e22ce; }
+    .badge-paid { background: var(--success-bg); color: var(--success); }
+    .badge-due { background: var(--danger-bg); color: var(--danger); }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--muted); cursor: pointer;
+    }
+    .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Category Progress Bars */
+    .cat-bar-row { margin-bottom: 12px; }
+    .cat-bar-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .cat-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .cat-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #10b981); border-radius: 999px; }
+
     .toast {
-      position: fixed; bottom: 18px; right: 18px; background: #101828; color: #fff;
-      padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none; z-index: 99;
+      position: fixed; bottom: 20px; right: 20px; padding: 12px 18px; border-radius: 8px;
+      color: #fff; font-size: 13.5px; font-weight: 500; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      display: none; z-index: 100;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-block; }
+      .type-cards { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Nutrition Shop Manager</h1>
-    <nav class="nav">
-      <button type="button" class="active" data-tab="txTab">Daily Entry</button>
-      <button type="button" data-tab="payTab">Amount Paid</button>
-      <button type="button" data-tab="custDashTab">Customer Dashboard</button>
-      <button type="button" data-tab="custFormTab">Customer Form</button>
-      <button type="button" data-tab="prodFormTab">Products</button>
-      <button type="button" data-tab="purTab">Purchase & Dashboard</button>
-    </nav>
-  </header>
 
-  <main>
-    <!-- 1. TABLE 3: DAILY TRANSACTION FORM (SHAKE + PRODUCT SUBFORM) -->
-    <section id="txTab" class="card tab-panel">
-      <h2>Customer Entry (Daily Shake / Product Purchase)</h2>
-      <form id="txForm">
-        <div class="grid">
-          <div>
-            <label>Customer Name *</label>
-            <select id="txCustomer" required></select>
-          </div>
-          <div>
-            <label>Date *</label>
-            <input type="date" id="txDate" required />
-          </div>
-          <div>
-            <label>Type *</label>
-            <select id="txType" required>
-              <option value="">-- Select Type --</option>
-              <option value="Daily Shake">Daily Shake</option>
-              <option value="Product Purchase">Product Purchase</option>
-            </select>
-          </div>
-          <div>
-            <label>Amount (Editable)</label>
-            <input type="number" step="0.01" id="txAmount" required />
-          </div>
-        </div>
+  <!-- LEFT CREATOR SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">HN</div>
+      <div>
+        <div class="brand-title">Nutrition Club</div>
+        <div class="brand-sub">Herbalife CRM & POS</div>
+      </div>
+    </div>
 
-        <!-- Subform shown ONLY when Type = Product Purchase -->
-        <div id="txSubformBox" class="subform-box hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <strong>Product Purchase Subform</strong>
-            <button type="button" class="btn btn-secondary" id="addTxItemBtn">+ Add Product Row</button>
-          </div>
-          <div id="txSubformRows"></div>
-        </div>
+    <div class="nav-section">Dashboards</div>
+    <ul class="nav-list">
+      <li>
+        <button class="nav-btn active" data-tab="custDashTab" data-title="Customer Dashboard" data-desc="360° Customer Ledger, Shake Visits, Product Purchases & Balance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Customer Dashboard
+        </button>
+      </li>
+      <li>
+        <button class="nav-btn" data-tab="purDashTab" data-title="Purchase Dashboard" data-desc="Monthly Stock Purchases & Category Spend Analysis">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          Purchase Dashboard
+        </button>
+      </li>
+    </ul>
 
-        <div style="margin-top:14px;">
-          <button type="submit" class="btn">Save Entry</button>
-        </div>
-      </form>
-    </section>
+    <div class="nav-section">Daily Operations</div>
+    <ul class="nav-list">
+      <li>
+        <button class="nav-btn" data-tab="txTab" data-title="Daily Entry Form" data-desc="Log Morning Shake (₹300) or Multi-Product Purchase">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Daily Entry
+        </button>
+      </li>
+      <li>
+        <button class="nav-btn" data-tab="payTab" data-title="Amount Paid" data-desc="Record Customer Payments & Settle Balances">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Amount Paid
+        </button>
+      </li>
+      <li>
+        <button class="nav-btn" data-tab="purFormTab" data-title="Stock Purchase Form" data-desc="Add Shop Inventory Purchases with Product Subform">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          Add Stock Purchase
+        </button>
+      </li>
+    </ul>
 
-    <!-- 2. TABLE 4: AMOUNT PAID FORM -->
-    <section id="payTab" class="card tab-panel hidden">
-      <h2>Amount Paid</h2>
-      <form id="payForm">
-        <div class="grid">
-          <div>
-            <label>Customer Name *</label>
-            <select id="payCustomer" required></select>
-          </div>
-          <div>
-            <label>Date *</label>
-            <input type="date" id="payDate" required />
-          </div>
-          <div>
-            <label>Amount Paid *</label>
-            <input type="number" step="0.01" id="payAmount" required />
-          </div>
-          <div>
-            <label>Payment Mode</label>
-            <select id="payMode">
-              <option value="Cash">Cash</option>
-              <option value="UPI">UPI</option>
-              <option value="Bank Transfer">Bank Transfer</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top:14px;">
-          <button type="submit" class="btn">Record Payment</button>
-        </div>
-      </form>
-    </section>
+    <div class="nav-section">Masters</div>
+    <ul class="nav-list">
+      <li>
+        <button class="nav-btn" data-tab="custFormTab" data-title="Customers" data-desc="Manage Member Profiles & Herbalife IDs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Customers
+        </button>
+      </li>
+      <li>
+        <button class="nav-btn" data-tab="prodFormTab" data-title="Products Catalog" data-desc="Herbalife Categories, Products & MRP List">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Products
+        </button>
+      </li>
+    </ul>
 
-    <!-- 3. CUSTOMER DASHBOARD -->
-    <section id="custDashTab" class="card tab-panel hidden">
-      <h2>Customer Dashboard</h2>
-      <div class="grid" style="margin-bottom:14px;">
+    <div class="sidebar-footer">
+      <div>Data Connection</div>
+      <div id="connBadge" class="status-pill demo"><span class="dot"></span> Local Preview Mode</div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
         <div>
-          <label>Select Customer</label>
-          <select id="dashCustomerSelect"></select>
+          <h1 class="page-title" id="headerTitle">Customer Dashboard</h1>
+          <p class="page-desc" id="headerDesc">360° Customer Ledger, Shake Visits, Product Purchases & Balance</p>
         </div>
       </div>
-
-      <div class="kpis">
-        <div class="kpi">
-          <div class="label">Total Amount</div>
-          <div class="val" id="kpiTotalAmount">₹0.00</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Total Paid</div>
-          <div class="val settled" id="kpiTotalPaid">₹0.00</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Total Balance</div>
-          <div class="val due" id="kpiTotalBalance">₹0.00</div>
-        </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="switchTab('payTab')">+ Amount Paid</button>
+        <button class="btn btn-primary" onclick="switchTab('txTab')">+ Daily Entry</button>
       </div>
+    </header>
 
-      <h3>Transactions</h3>
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Type</th><th>Items / Details</th><th>Amount</th></tr>
-        </thead>
-        <tbody id="dashTxBody"></tbody>
-      </table>
+    <main class="content">
 
-      <h3 style="margin-top:20px;">Payments Received</h3>
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Mode</th><th>Amount Paid</th></tr>
-        </thead>
-        <tbody id="dashPayBody"></tbody>
-      </table>
-    </section>
-
-    <!-- 4. TABLE 1: CUSTOMER FORM -->
-    <section id="custFormTab" class="card tab-panel hidden">
-      <h2>Customer Form</h2>
-      <form id="custForm">
-        <div class="grid">
-          <div><label>Name *</label><input type="text" id="cName" required /></div>
-          <div><label>Phone number *</label><input type="text" id="cPhone" required /></div>
-          <div><label>Herbalife ID</label><input type="text" id="cHid" /></div>
-          <div><label>Email</label><input type="email" id="cEmail" /></div>
-        </div>
-        <div style="margin-top:12px;">
-          <label>Address</label>
-          <input type="text" id="cAddress" />
-        </div>
-        <div style="margin-top:14px;">
-          <button type="submit" class="btn">Save Customer</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- 5. TABLE 2: PRODUCTS FORM -->
-    <section id="prodFormTab" class="card tab-panel hidden">
-      <h2>Products Master</h2>
-      <form id="prodForm">
-        <div class="grid">
-          <div>
-            <label>Category *</label>
-            <input type="text" id="pCategory" list="categoryList" placeholder="e.g., Formula1" required />
-            <datalist id="categoryList"></datalist>
-          </div>
-          <div><label>Product name *</label><input type="text" id="pName" required /></div>
-          <div><label>MRP *</label><input type="number" step="0.01" id="pMrp" required /></div>
-        </div>
-        <div style="margin-top:14px;">
-          <button type="submit" class="btn">Add Product</button>
-        </div>
-      </form>
-
-      <h3 style="margin-top:22px;">Saved Products</h3>
-      <table>
-        <thead><tr><th>Category</th><th>Product Name</th><th>MRP</th></tr></thead>
-        <tbody id="prodTableBody"></tbody>
-      </table>
-    </section>
-
-    <!-- 6. TABLE 5 & 5A: PURCHASE MODULE + MONTHLY PURCHASE DASHBOARD -->
-    <section id="purTab" class="card tab-panel hidden">
-      <h2>Purchase Module (Subform)</h2>
-      <form id="purForm">
-        <div class="grid" style="max-width:300px;">
-          <div>
-            <label>Date *</label>
-            <input type="date" id="purDate" required />
-          </div>
-          <div>
-            <label>Total Amount (Editable)</label>
-            <input type="number" step="0.01" id="purTotal" required />
+      <!-- 1. ENHANCED CUSTOMER DASHBOARD -->
+      <section id="custDashTab" class="tab-panel">
+        <div class="card">
+          <div class="card-body" style="padding:16px 20px;">
+            <div class="form-grid" style="align-items:end;">
+              <div class="field" style="grid-column: span 2;">
+                <label>Select Customer (Lookup by Name / Phone / Herbalife ID)</label>
+                <select id="dashCustomerSelect"></select>
+              </div>
+              <div>
+                <button class="btn btn-soft" style="width:100%;" onclick="quickPayForSelectedCustomer()">Record Payment for Customer</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="subform-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <strong>Purchase Items Subform</strong>
-            <button type="button" class="btn btn-secondary" id="addPurItemBtn">+ Add Purchase Row</button>
+        <!-- Customer Profile Header -->
+        <div class="profile-banner" id="custProfileBanner">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div class="avatar-circle" id="dashAvatar">C</div>
+            <div>
+              <div style="font-size:17px; font-weight:700;" id="dashCustName">Select a Customer</div>
+              <div class="profile-meta">
+                <span id="dashCustPhone">Phone: -</span>
+                <span id="dashCustHid">Herbalife ID: -</span>
+                <span id="dashCustEmail">Email: -</span>
+              </div>
+              <div style="font-size:12px; color:#94a3b8; margin-top:3px;" id="dashCustAddr">Address: -</div>
+            </div>
           </div>
-          <div id="purSubformRows"></div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; text-transform:uppercase; color:#94a3b8;">Account Status</div>
+            <div id="dashStatusBadge" style="font-size:15px; font-weight:700; color:#38bdf8; margin-top:2px;">Active Member</div>
+          </div>
         </div>
 
-        <button type="submit" class="btn">Save Purchase</button>
-      </form>
-
-      <hr style="margin:26px 0; border:none; border-top:1px solid var(--border);" />
-
-      <h2>Purchase Dashboard (Monthly)</h2>
-      <div class="grid" style="max-width:300px; margin-bottom:14px;">
-        <div>
-          <label>Select Month</label>
-          <input type="month" id="purMonthFilter" />
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Total Amount</div>
+            <div class="kpi-value" id="kpiTotalAmount">₹0.00</div>
+            <div class="kpi-sub" id="kpiBilledSplit">Shake: ₹0 | Products: ₹0</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-title">Total Paid</div>
+            <div class="kpi-value" style="color:var(--success);" id="kpiTotalPaid">₹0.00</div>
+            <div class="kpi-sub" id="kpiPayCount">0 payments received</div>
+          </div>
+          <div class="kpi-card red" id="kpiBalCard">
+            <div class="kpi-title">Total Balance</div>
+            <div class="kpi-value" style="color:var(--danger);" id="kpiTotalBalance">₹0.00</div>
+            <div class="kpi-sub" id="kpiBalNote">Pending dues</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-title">Morning Shake Visits</div>
+            <div class="kpi-value" id="kpiShakeCount">0</div>
+            <div class="kpi-sub">Total shake days logged</div>
+          </div>
         </div>
-      </div>
 
-      <div class="kpis">
-        <div class="kpi">
-          <div class="label">Monthly Purchase Spend</div>
-          <div class="val" id="purKpiSpend">₹0.00</div>
+        <!-- Combined Customer Statement Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Customer Account Statement (Chronological Ledger)</h3>
+            <div class="filter-pills" id="ledgerFilters">
+              <button type="button" class="pill active" data-filter="ALL">All</button>
+              <button type="button" class="pill" data-filter="Daily Shake">Daily Shake</button>
+              <button type="button" class="pill" data-filter="Product Purchase">Product Purchase</button>
+              <button type="button" class="pill" data-filter="Payment">Payments</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Particulars / Items</th>
+                  <th class="num">Billed (+)</th>
+                  <th class="num">Paid (-)</th>
+                  <th class="num">Running Balance</th>
+                </tr>
+              </thead>
+              <tbody id="dashStatementBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="kpi">
-          <div class="label">Total Units Purchased</div>
-          <div class="val" id="purKpiUnits">0</div>
-        </div>
-      </div>
+      </section>
 
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Category</th><th>Product Name</th><th>Qty</th><th>Amount</th></tr>
-        </thead>
-        <tbody id="purDashBody"></tbody>
-      </table>
-    </section>
-  </main>
+      <!-- 2. TABLE 3: DAILY ENTRY FORM (DAILY SHAKE + PRODUCT SUBFORM) -->
+      <section id="txTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Customer Daily Entry</h3>
+            <span class="badge badge-shake">Auto-calculates ₹300 for Daily Shake or Product MRP</span>
+          </div>
+          <div class="card-body">
+            <form id="txForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Customer Name <span class="req">*</span></label>
+                  <select id="txCustomer" required></select>
+                </div>
+                <div class="field">
+                  <label>Date <span class="req">*</span></label>
+                  <input type="date" id="txDate" required />
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:16px;">
+                <label>Entry Type <span class="req">*</span></label>
+                <div class="type-cards">
+                  <div class="type-option" id="optDailyShake" onclick="selectEntryType('Daily Shake')">
+                    <div>
+                      <strong>Daily Shake</strong>
+                      <span>Direct morning shake visit (Auto ₹300)</span>
+                    </div>
+                  </div>
+                  <div class="type-option" id="optProdPurchase" onclick="selectEntryType('Product Purchase')">
+                    <div>
+                      <strong>Product Purchase</strong>
+                      <span>Select Category & Products (MRP auto-fill)</span>
+                    </div>
+                  </div>
+                </div>
+                <input type="hidden" id="txType" required />
+              </div>
+
+              <!-- Subform shown ONLY when Product Purchase is selected -->
+              <div id="txSubformWrap" class="subform-wrap hidden">
+                <div class="subform-head">
+                  <span>Product Purchase Line Items</span>
+                  <button type="button" class="btn btn-soft" style="padding:5px 11px; font-size:12.5px;" id="addTxItemBtn">+ Add Product</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="subform-table">
+                    <thead>
+                      <tr>
+                        <th style="width:24%;">Category</th>
+                        <th style="width:36%;">Product Name</th>
+                        <th style="width:14%;">Qty</th>
+                        <th style="width:20%;">Amount (₹)</th>
+                        <th style="width:6%;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="txSubformRows"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-top:18px; max-width:340px;">
+                <div class="field">
+                  <label>Total Amount (₹) — Editable <span class="req">*</span></label>
+                  <input type="number" step="0.01" id="txAmount" placeholder="0.00" required />
+                </div>
+              </div>
+
+              <div style="margin-top:20px; display:flex; gap:10px;">
+                <button type="submit" class="btn btn-primary">Save Entry</button>
+                <button type="button" class="btn btn-outline" onclick="resetTxForm()">Clear</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TABLE 4: AMOUNT PAID FORM -->
+      <section id="payTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Record Customer Payment (Amount Paid)</h3>
+          </div>
+          <div class="card-body">
+            <form id="payForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Customer Name <span class="req">*</span></label>
+                  <select id="payCustomer" required></select>
+                </div>
+                <div class="field">
+                  <label>Date <span class="req">*</span></label>
+                  <input type="date" id="payDate" required />
+                </div>
+                <div class="field">
+                  <label>Amount Paid (₹) <span class="req">*</span></label>
+                  <input type="number" step="0.01" id="payAmount" placeholder="0.00" required />
+                </div>
+                <div class="field">
+                  <label>Payment Mode</label>
+                  <select id="payMode">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI / GPay / PhonePe</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="payBalanceHint" style="margin-top:14px; font-size:13px; color:var(--muted);"></div>
+
+              <div style="margin-top:18px;">
+                <button type="submit" class="btn btn-primary">Save Payment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TABLE 5: STOCK PURCHASE FORM (WITH SUBFORM) -->
+      <section id="purFormTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Shop Stock Purchase (Subform)</h3>
+          </div>
+          <div class="card-body">
+            <form id="purForm">
+              <div class="form-grid" style="max-width:480px;">
+                <div class="field">
+                  <label>Purchase Date <span class="req">*</span></label>
+                  <input type="date" id="purDate" required />
+                </div>
+                <div class="field">
+                  <label>Total Purchase Amount (₹) — Editable <span class="req">*</span></label>
+                  <input type="number" step="0.01" id="purTotal" required />
+                </div>
+              </div>
+
+              <div class="subform-wrap">
+                <div class="subform-head">
+                  <span>Purchased Products Subform</span>
+                  <button type="button" class="btn btn-soft" style="padding:5px 11px; font-size:12.5px;" id="addPurItemBtn">+ Add Product Row</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="subform-table">
+                    <thead>
+                      <tr>
+                        <th style="width:24%;">Category</th>
+                        <th style="width:36%;">Product Name</th>
+                        <th style="width:14%;">Qty</th>
+                        <th style="width:20%;">Amount (₹)</th>
+                        <th style="width:6%;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="purSubformRows"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div style="margin-top:18px;">
+                <button type="submit" class="btn btn-primary">Save Stock Purchase</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MONTHLY PURCHASE DASHBOARD -->
+      <section id="purDashTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-body" style="padding:16px 20px; display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:14px;">
+            <div class="field" style="min-width:240px;">
+              <label>Filter by Month</label>
+              <input type="month" id="purMonthFilter" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-outline" onclick="document.getElementById('purMonthFilter').value=''; loadPurchaseDashboard();">Show All Months</button>
+              <button type="button" class="btn btn-primary" onclick="switchTab('purFormTab')">+ New Purchase</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Monthly Purchase Spend</div>
+            <div class="kpi-value" id="purKpiSpend">₹0.00</div>
+            <div class="kpi-sub" id="purKpiMonthLabel">Selected period</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-title">Total Units Purchased</div>
+            <div class="kpi-value" id="purKpiUnits">0</div>
+            <div class="kpi-sub">Total product packs</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-title">Top Category</div>
+            <div class="kpi-value" style="font-size:19px;" id="purKpiTopCat">-</div>
+            <div class="kpi-sub" id="purKpiTopCatAmt">₹0.00</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:18px;">
+          <div class="card">
+            <div class="card-header"><h3>Category-Wise Spend</h3></div>
+            <div class="card-body" id="purCategoryBars"></div>
+          </div>
+
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-header"><h3>Itemized Monthly Purchase Log</h3></div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Category</th><th>Product Name</th><th class="num">Qty</th><th class="num">Amount</th></tr>
+                </thead>
+                <tbody id="purDashBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. TABLE 1: CUSTOMER MASTER FORM & LIST -->
+      <section id="custFormTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header"><h3>Add New Customer</h3></div>
+          <div class="card-body">
+            <form id="custForm">
+              <div class="form-grid">
+                <div class="field"><label>Name <span class="req">*</span></label><input type="text" id="cName" required /></div>
+                <div class="field"><label>Phone number <span class="req">*</span></label><input type="text" id="cPhone" required /></div>
+                <div class="field"><label>Herbalife ID</label><input type="text" id="cHid" /></div>
+                <div class="field"><label>Email</label><input type="email" id="cEmail" /></div>
+              </div>
+              <div class="field" style="margin-top:14px;">
+                <label>Address</label>
+                <input type="text" id="cAddress" />
+              </div>
+              <div style="margin-top:16px;">
+                <button type="submit" class="btn btn-primary">Save Customer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Customer Directory</h3></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Phone</th><th>Herbalife ID</th><th>Email</th><th>Address</th></tr></thead>
+              <tbody id="custListBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. TABLE 2: PRODUCTS MASTER FORM & LIST -->
+      <section id="prodFormTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header"><h3>Add Product to Catalog</h3></div>
+          <div class="card-body">
+            <form id="prodForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Category <span class="req">*</span></label>
+                  <input type="text" id="pCategory" list="categoryList" placeholder="e.g., Formula1" required />
+                  <datalist id="categoryList"></datalist>
+                </div>
+                <div class="field"><label>Product name <span class="req">*</span></label><input type="text" id="pName" required /></div>
+                <div class="field"><label>MRP (₹) <span class="req">*</span></label><input type="number" step="0.01" id="pMrp" required /></div>
+              </div>
+              <div style="margin-top:16px;">
+                <button type="submit" class="btn btn-primary">Add Product</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Product Price List</h3></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Category</th><th>Product Name</th><th class="num">MRP (₹)</th></tr></thead>
+              <tbody id="prodTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    // Replace with your Catalyst Advanced I/O Function URL
-    const API_BASE = '/server/nutrition_api';
+    // =========================================================================
+    // CONFIG: Paste your Zoho Catalyst Advanced I/O Function URL below.
+    // While left as placeholder, the app runs seamlessly in Local Demo Mode
+    // so you can test and use every form & dashboard immediately!
+    // =========================================================================
+    const API_BASE = 'https://YOUR-CATALYST-DOMAIN.catalystserverless.in/server/nutrition_api';
+    const IS_LIVE_BACKEND = !API_BASE.includes('YOUR-CATALYST-DOMAIN');
 
+    const LOCAL_KEY = 'herbalife_nutrition_shop_v1';
     let state = { customers: [], products: [] };
+    let currentLedgerRows = [];
+    let activeLedgerFilter = 'ALL';
 
     const todayStr = () => new Date().toISOString().split('T')[0];
     const currentMonthStr = () => new Date().toISOString().slice(0, 7);
+    const fmtINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
+      el.style.background = isError ? '#dc2626' : '#059669';
       el.style.display = 'block';
-      setTimeout(() => (el.style.display = 'none'), 2800);
+      setTimeout(() => (el.style.display = 'none'), 3200);
+    }
+
+    // Local fallback store when Catalyst URL is not yet connected
+    function getLocalDB() {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (raw) return JSON.parse(raw);
+      const seed = {
+        customers: [
+          { ROWID: 'C1', Customer_Name: 'Sudahar Sivanathan', Phone_Number: '06383473805', Herbalife_ID: 'HL-10492', Email: 'sudahar2000@gmail.com', Address: '2/152 E, Vazhakkallian Thottam, Panapatti, Kinathukadavu, Coimbatore - 641201' }
+        ],
+        products: [
+          { ROWID: 'P1', Category: 'Formula1', Product_Name: 'Formula 1 Nutritional Shake Mix - Mango', MRP: 2179 },
+          { ROWID: 'P2', Category: 'Formula1', Product_Name: 'Formula 1 Nutritional Shake Mix - Kulfi', MRP: 2179 },
+          { ROWID: 'P3', Category: 'Protein', Product_Name: 'Personalized Protein Powder (200g)', MRP: 1295 },
+          { ROWID: 'P4', Category: 'Energy & Fitness', Product_Name: 'Afresh Energy Drink Mix - Lemon', MRP: 829 }
+        ],
+        transactions: [],
+        payments: [],
+        purchases: []
+      };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveLocalDB(db) {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
     }
 
     async function api(path, options = {}) {
-      const res = await fetch(`${API_BASE}${path}`, {
-        headers: { 'Content-Type': 'application/json' },
-        ...options
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Request failed');
-      return data;
+      if (IS_LIVE_BACKEND) {
+        const res = await fetch(`${API_BASE}${path}`, {
+          headers: { 'Content-Type': 'application/json' },
+          ...options
+        });
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch { data = { error: text || `HTTP ${res.status}` }; }
+        if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+        return data;
+      }
+
+      // Local Storage Engine (mirrors Catalyst backend endpoints identically)
+      const db = getLocalDB();
+      const method = (options.method || 'GET').toUpperCase();
+      const body = options.body ? JSON.parse(options.body) : {};
+
+      if (path === '/bootstrap' && method === 'GET') {
+        return { customers: db.customers, products: db.products };
+      }
+      if (path === '/customers' && method === 'POST') {
+        const row = { ROWID: 'C' + Date.now(), ...body };
+        db.customers.push(row);
+        saveLocalDB(db);
+        return { status: 'success', customer: row };
+      }
+      if (path === '/products' && method === 'POST') {
+        const row = { ROWID: 'P' + Date.now(), ...body, MRP: Number(body.MRP) };
+        db.products.push(row);
+        saveLocalDB(db);
+        return { status: 'success', product: row };
+      }
+      if (path === '/transactions' && method === 'POST') {
+        const prodMap = Object.fromEntries(db.products.map((p) => [String(p.ROWID), p.Product_Name]));
+        const items = (body.items || []).map((i) => ({ ...i, Product_Name: prodMap[String(i.Product_ID)] || i.Product_ID }));
+        const row = { ROWID: 'T' + Date.now(), ...body, items };
+        db.transactions.push(row);
+        saveLocalDB(db);
+        return { status: 'success', transaction: row };
+      }
+      if (path === '/payments' && method === 'POST') {
+        const row = { ROWID: 'PAY' + Date.now(), ...body };
+        db.payments.push(row);
+        saveLocalDB(db);
+        return { status: 'success', payment: row };
+      }
+      if (path.startsWith('/customer-dashboard/') && method === 'GET') {
+        const cid = decodeURIComponent(path.split('/').pop());
+        const transactions = db.transactions.filter((t) => String(t.Customer_ID) === String(cid));
+        const payments = db.payments.filter((p) => String(p.Customer_ID) === String(cid));
+        const totalBilled = transactions.reduce((s, t) => s + Number(t.Total_Amount || 0), 0);
+        const totalPaid = payments.reduce((s, p) => s + Number(p.Amount_Paid || 0), 0);
+        return { summary: { totalBilled, totalPaid, totalBalance: totalBilled - totalPaid }, transactions, payments };
+      }
+      if (path === '/shop-purchases' && method === 'POST') {
+        const prodMap = Object.fromEntries(db.products.map((p) => [String(p.ROWID), p.Product_Name]));
+        const items = (body.items || []).map((i) => ({ ...i, Product_Name: prodMap[String(i.Product_ID)] || i.Product_ID }));
+        const row = { ROWID: 'PUR' + Date.now(), ...body, items };
+        db.purchases.push(row);
+        saveLocalDB(db);
+        return { status: 'success', purchase: row };
+      }
+      if (path.startsWith('/purchase-dashboard') && method === 'GET') {
+        const urlParams = new URLSearchParams(path.split('?')[1] || '');
+        const month = urlParams.get('month') || 'ALL';
+        const filtered = db.purchases.filter((p) => month === 'ALL' || String(p.date || '').startsWith(month));
+        const rows = [];
+        const categoryTotals = {};
+        let totalAmount = 0, totalUnits = 0;
+        filtered.forEach((p) => {
+          (p.items || []).forEach((it) => {
+            const amt = Number(it.Amount || 0);
+            const qty = Number(it.Quantity || 0);
+            totalAmount += amt;
+            totalUnits += qty;
+            categoryTotals[it.Category] = (categoryTotals[it.Category] || 0) + amt;
+            rows.push({ date: p.date, Category: it.Category, Product_Name: it.Product_Name, Quantity: qty, Amount: amt });
+          });
+        });
+        return { month, summary: { totalAmount, totalUnits, categoryTotals }, items: rows };
+      }
     }
 
-    // Tabs
-    document.querySelectorAll('.nav button').forEach((btn) => {
+    // Navigation & Sidebar
+    function switchTab(tabId) {
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (btn) btn.click();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
         document.getElementById(btn.dataset.tab).classList.remove('hidden');
 
+        document.getElementById('headerTitle').textContent = btn.dataset.title;
+        document.getElementById('headerDesc').textContent = btn.dataset.desc;
+        document.getElementById('sidebar').classList.remove('open');
+
         if (btn.dataset.tab === 'custDashTab') loadCustomerDashboard();
-        if (btn.dataset.tab === 'purTab') loadPurchaseDashboard();
+        if (btn.dataset.tab === 'purDashTab') loadPurchaseDashboard();
       });
+    });
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
     });
 
     function getCategories() {
@@ -362,48 +886,40 @@
       document.getElementById('payCustomer').innerHTML = custOptions;
       document.getElementById('dashCustomerSelect').innerHTML =
         state.customers
-          .map((c) => `<option value="${c.ROWID}">${c.Customer_Name} (${c.Phone_Number})</option>`)
+          .map((c) => `<option value="${c.ROWID}">${c.Customer_Name} — ${c.Phone_Number} ${c.Herbalife_ID ? '(' + c.Herbalife_ID + ')' : ''}</option>`)
           .join('') || '<option value="">No customers yet</option>';
 
       const cats = getCategories();
       document.getElementById('categoryList').innerHTML = cats.map((c) => `<option value="${c}">`).join('');
 
+      document.getElementById('custListBody').innerHTML = state.customers
+        .map((c) => `<tr><td><strong>${c.Customer_Name}</strong></td><td>${c.Phone_Number}</td><td>${c.Herbalife_ID || '-'}</td><td>${c.Email || '-'}</td><td>${c.Address || '-'}</td></tr>`)
+        .join('') || '<tr><td colspan="5">No customers added yet</td></tr>';
+
       document.getElementById('prodTableBody').innerHTML = state.products
-        .map((p) => `<tr><td>${p.Category}</td><td>${p.Product_Name}</td><td>₹${Number(p.MRP).toFixed(2)}</td></tr>`)
-        .join('');
+        .map((p) => `<tr><td><span class="badge badge-prod">${p.Category}</span></td><td><strong>${p.Product_Name}</strong></td><td class="num">${fmtINR(p.MRP)}</td></tr>`)
+        .join('') || '<tr><td colspan="3">No products added yet</td></tr>';
     }
 
-    function createSubformRowHtml(includeAmountInput = true) {
+    // Subform Row Builder
+    function createSubformRowHtml() {
       const cats = getCategories();
-      const catOpts = '<option value="">Category</option>' + cats.map((c) => `<option value="${c}">${c}</option>`).join('');
+      const catOpts = '<option value="">-- Category --</option>' + cats.map((c) => `<option value="${c}">${c}</option>`).join('');
       return `
-        <div class="subform-row">
-          <div>
-            <label>Category</label>
-            <select class="sf-cat">${catOpts}</select>
-          </div>
-          <div>
-            <label>Product</label>
-            <select class="sf-prod" disabled><option value="">Select Category first</option></select>
-          </div>
-          <div>
-            <label>Qty</label>
-            <input type="number" min="1" value="1" class="sf-qty" />
-          </div>
-          <div>
-            <label>Amount</label>
-            <input type="number" step="0.01" class="sf-amt" ${includeAmountInput ? '' : 'readonly'} />
-          </div>
-          <button type="button" class="btn btn-danger sf-remove">X</button>
-        </div>
+        <tr class="subform-row">
+          <td><select class="sf-cat">${catOpts}</select></td>
+          <td><select class="sf-prod" disabled><option value="">Select Category first</option></select></td>
+          <td><input type="number" min="1" value="1" class="sf-qty" /></td>
+          <td><input type="number" step="0.01" class="sf-amt" placeholder="0.00" /></td>
+          <td style="text-align:center;"><button type="button" class="btn-icon-del sf-remove" title="Remove">×</button></td>
+        </tr>
       `;
     }
 
-    function bindSubformEvents(container, onRecalcTotal) {
-      container.addEventListener('change', (e) => {
+    function bindSubformEvents(tbody, onRecalcTotal) {
+      tbody.addEventListener('change', (e) => {
         const row = e.target.closest('.subform-row');
         if (!row) return;
-
         const catSel = row.querySelector('.sf-cat');
         const prodSel = row.querySelector('.sf-prod');
         const qtyInp = row.querySelector('.sf-qty');
@@ -414,27 +930,25 @@
           prodSel.disabled = !catSel.value;
           prodSel.innerHTML =
             '<option value="">-- Select Product --</option>' +
-            filtered.map((p) => `<option value="${p.ROWID}" data-mrp="${p.MRP}">${p.Product_Name}</option>`).join('');
+            filtered.map((p) => `<option value="${p.ROWID}" data-mrp="${p.MRP}">${p.Product_Name} (₹${p.MRP})</option>`).join('');
           amtInp.value = '';
           onRecalcTotal();
         }
 
         if (e.target.classList.contains('sf-prod') || e.target.classList.contains('sf-qty')) {
-          const selectedOpt = prodSel.options[prodSel.selectedIndex];
-          const mrp = selectedOpt ? Number(selectedOpt.dataset.mrp || 0) : 0;
+          const opt = prodSel.options[prodSel.selectedIndex];
+          const mrp = opt ? Number(opt.dataset.mrp || 0) : 0;
           const qty = Math.max(1, Number(qtyInp.value || 1));
-          if (mrp > 0) {
-            amtInp.value = (mrp * qty).toFixed(2);
-          }
+          if (mrp > 0) amtInp.value = (mrp * qty).toFixed(2);
           onRecalcTotal();
         }
       });
 
-      container.addEventListener('input', (e) => {
+      tbody.addEventListener('input', (e) => {
         if (e.target.classList.contains('sf-amt')) onRecalcTotal();
       });
 
-      container.addEventListener('click', (e) => {
+      tbody.addEventListener('click', (e) => {
         if (e.target.classList.contains('sf-remove')) {
           e.target.closest('.subform-row').remove();
           onRecalcTotal();
@@ -442,8 +956,8 @@
       });
     }
 
-    function collectSubformItems(container) {
-      return [...container.querySelectorAll('.subform-row')]
+    function collectSubformItems(tbody) {
+      return [...tbody.querySelectorAll('.subform-row')]
         .map((row) => ({
           Category: row.querySelector('.sf-cat').value,
           Product_ID: row.querySelector('.sf-prod').value,
@@ -455,189 +969,314 @@
 
     function recalcTxTotal() {
       if (document.getElementById('txType').value !== 'Product Purchase') return;
-      const sum = collectSubformItems(document.getElementById('txSubformRows')).reduce(
-        (acc, it) => acc + Number(it.Amount || 0),
-        0
-      );
+      const sum = collectSubformItems(document.getElementById('txSubformRows')).reduce((s, i) => s + Number(i.Amount || 0), 0);
       document.getElementById('txAmount').value = sum.toFixed(2);
     }
 
     function recalcPurTotal() {
-      const sum = collectSubformItems(document.getElementById('purSubformRows')).reduce(
-        (acc, it) => acc + Number(it.Amount || 0),
-        0
-      );
+      const sum = collectSubformItems(document.getElementById('purSubformRows')).reduce((s, i) => s + Number(i.Amount || 0), 0);
       document.getElementById('purTotal').value = sum.toFixed(2);
     }
 
-    // Type Show/Hide Logic on Table 3
-    document.getElementById('txType').addEventListener('change', (e) => {
-      const type = e.target.value;
-      const subBox = document.getElementById('txSubformBox');
+    // Entry Type Show/Hide
+    function selectEntryType(type) {
+      document.getElementById('txType').value = type;
+      document.getElementById('optDailyShake').classList.toggle('selected', type === 'Daily Shake');
+      document.getElementById('optProdPurchase').classList.toggle('selected', type === 'Product Purchase');
+
+      const subWrap = document.getElementById('txSubformWrap');
       const rowsBox = document.getElementById('txSubformRows');
       const amtInp = document.getElementById('txAmount');
 
       if (type === 'Daily Shake') {
-        subBox.classList.add('hidden');
+        subWrap.classList.add('hidden');
         rowsBox.innerHTML = '';
         amtInp.value = '300';
       } else if (type === 'Product Purchase') {
-        subBox.classList.remove('hidden');
-        if (!rowsBox.children.length) {
-          rowsBox.insertAdjacentHTML('beforeend', createSubformRowHtml(true));
-        }
+        subWrap.classList.remove('hidden');
+        if (!rowsBox.children.length) rowsBox.insertAdjacentHTML('beforeend', createSubformRowHtml());
         recalcTxTotal();
-      } else {
-        subBox.classList.add('hidden');
-        amtInp.value = '';
       }
-    });
+    }
+
+    function resetTxForm() {
+      document.getElementById('txType').value = '';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('optDailyShake').classList.remove('selected');
+      document.getElementById('optProdPurchase').classList.remove('selected');
+      document.getElementById('txSubformWrap').classList.add('hidden');
+      document.getElementById('txSubformRows').innerHTML = '';
+    }
 
     document.getElementById('addTxItemBtn').addEventListener('click', () => {
-      document.getElementById('txSubformRows').insertAdjacentHTML('beforeend', createSubformRowHtml(true));
+      document.getElementById('txSubformRows').insertAdjacentHTML('beforeend', createSubformRowHtml());
     });
-
     document.getElementById('addPurItemBtn').addEventListener('click', () => {
-      document.getElementById('purSubformRows').insertAdjacentHTML('beforeend', createSubformRowHtml(true));
+      document.getElementById('purSubformRows').insertAdjacentHTML('beforeend', createSubformRowHtml());
     });
 
     bindSubformEvents(document.getElementById('txSubformRows'), recalcTxTotal);
     bindSubformEvents(document.getElementById('purSubformRows'), recalcPurTotal);
 
-    // Submit Customer Form
+    // Form Submissions
     document.getElementById('custForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await api('/customers', {
-        method: 'POST',
-        body: JSON.stringify({
-          Customer_Name: document.getElementById('cName').value,
-          Phone_Number: document.getElementById('cPhone').value,
-          Address: document.getElementById('cAddress').value,
-          Herbalife_ID: document.getElementById('cHid').value,
-          Email: document.getElementById('cEmail').value
-        })
-      });
-      e.target.reset();
-      await loadBootstrap();
-      showToast('Customer saved');
+      try {
+        await api('/customers', {
+          method: 'POST',
+          body: JSON.stringify({
+            Customer_Name: document.getElementById('cName').value,
+            Phone_Number: document.getElementById('cPhone').value,
+            Address: document.getElementById('cAddress').value,
+            Herbalife_ID: document.getElementById('cHid').value,
+            Email: document.getElementById('cEmail').value
+          })
+        });
+        e.target.reset();
+        await loadBootstrap();
+        showToast('Customer saved successfully');
+      } catch (err) {
+        showToast(err.message, true);
+      }
     });
 
-    // Submit Product Form
     document.getElementById('prodForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await api('/products', {
-        method: 'POST',
-        body: JSON.stringify({
-          Category: document.getElementById('pCategory').value,
-          Product_Name: document.getElementById('pName').value,
-          MRP: Number(document.getElementById('pMrp').value)
-        })
-      });
-      e.target.reset();
-      await loadBootstrap();
-      showToast('Product added');
+      try {
+        await api('/products', {
+          method: 'POST',
+          body: JSON.stringify({
+            Category: document.getElementById('pCategory').value,
+            Product_Name: document.getElementById('pName').value,
+            MRP: Number(document.getElementById('pMrp').value)
+          })
+        });
+        e.target.reset();
+        await loadBootstrap();
+        showToast('Product added to catalog');
+      } catch (err) {
+        showToast(err.message, true);
+      }
     });
 
-    // Submit Transaction Form
     document.getElementById('txForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const entryType = document.getElementById('txType').value;
-      const items = entryType === 'Product Purchase' ? collectSubformItems(document.getElementById('txSubformRows')) : [];
+      try {
+        const entryType = document.getElementById('txType').value;
+        if (!entryType) return showToast('Please select Daily Shake or Product Purchase', true);
+        const items = entryType === 'Product Purchase' ? collectSubformItems(document.getElementById('txSubformRows')) : [];
 
-      await api('/transactions', {
-        method: 'POST',
-        body: JSON.stringify({
-          Customer_ID: document.getElementById('txCustomer').value,
-          date: document.getElementById('txDate').value,
-          Entry_Type: entryType,
-          Total_Amount: Number(document.getElementById('txAmount').value),
-          items
-        })
-      });
-
-      document.getElementById('txType').value = '';
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txSubformBox').classList.add('hidden');
-      document.getElementById('txSubformRows').innerHTML = '';
-      showToast('Transaction saved');
+        await api('/transactions', {
+          method: 'POST',
+          body: JSON.stringify({
+            Customer_ID: document.getElementById('txCustomer').value,
+            date: document.getElementById('txDate').value,
+            Entry_Type: entryType,
+            Total_Amount: Number(document.getElementById('txAmount').value),
+            items
+          })
+        });
+        resetTxForm();
+        showToast('Daily entry saved');
+      } catch (err) {
+        showToast(err.message, true);
+      }
     });
 
-    // Submit Amount Paid Form
+    document.getElementById('payCustomer').addEventListener('change', async (e) => {
+      const cid = e.target.value;
+      const hint = document.getElementById('payBalanceHint');
+      if (!cid) { hint.textContent = ''; return; }
+      const data = await api(`/customer-dashboard/${cid}`);
+      hint.innerHTML = `Current Pending Balance: <strong style="color:var(--danger);">${fmtINR(data.summary.totalBalance)}</strong> (Total Billed: ${fmtINR(data.summary.totalBilled)} | Paid: ${fmtINR(data.summary.totalPaid)})`;
+    });
+
     document.getElementById('payForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await api('/payments', {
-        method: 'POST',
-        body: JSON.stringify({
-          Customer_ID: document.getElementById('payCustomer').value,
-          date: document.getElementById('payDate').value,
-          Amount_Paid: Number(document.getElementById('payAmount').value),
-          Payment_Mode: document.getElementById('payMode').value
-        })
-      });
-      document.getElementById('payAmount').value = '';
-      showToast('Payment recorded');
+      try {
+        await api('/payments', {
+          method: 'POST',
+          body: JSON.stringify({
+            Customer_ID: document.getElementById('payCustomer').value,
+            date: document.getElementById('payDate').value,
+            Amount_Paid: Number(document.getElementById('payAmount').value),
+            Payment_Mode: document.getElementById('payMode').value
+          })
+        });
+        document.getElementById('payAmount').value = '';
+        document.getElementById('payCustomer').dispatchEvent(new Event('change'));
+        showToast('Payment recorded');
+      } catch (err) {
+        showToast(err.message, true);
+      }
     });
+
+    function quickPayForSelectedCustomer() {
+      const cid = document.getElementById('dashCustomerSelect').value;
+      switchTab('payTab');
+      if (cid) {
+        document.getElementById('payCustomer').value = cid;
+        document.getElementById('payCustomer').dispatchEvent(new Event('change'));
+      }
+    }
 
     // Customer Dashboard
     async function loadCustomerDashboard() {
       const cid = document.getElementById('dashCustomerSelect').value;
       if (!cid) return;
+
+      const cust = state.customers.find((c) => String(c.ROWID) === String(cid));
+      if (cust) {
+        document.getElementById('dashAvatar').textContent = (cust.Customer_Name || 'C').charAt(0).toUpperCase();
+        document.getElementById('dashCustName').textContent = cust.Customer_Name;
+        document.getElementById('dashCustPhone').textContent = `Phone: ${cust.Phone_Number}`;
+        document.getElementById('dashCustHid').textContent = `Herbalife ID: ${cust.Herbalife_ID || 'N/A'}`;
+        document.getElementById('dashCustEmail').textContent = `Email: ${cust.Email || 'N/A'}`;
+        document.getElementById('dashCustAddr').textContent = `Address: ${cust.Address || 'N/A'}`;
+      }
+
       const data = await api(`/customer-dashboard/${cid}`);
+      const shakeTx = data.transactions.filter((t) => t.Entry_Type === 'Daily Shake');
+      const prodTx = data.transactions.filter((t) => t.Entry_Type === 'Product Purchase');
+      const shakeSum = shakeTx.reduce((s, t) => s + Number(t.Total_Amount || 0), 0);
+      const prodSum = prodTx.reduce((s, t) => s + Number(t.Total_Amount || 0), 0);
 
-      document.getElementById('kpiTotalAmount').textContent = `₹${Number(data.summary.totalBilled).toFixed(2)}`;
-      document.getElementById('kpiTotalPaid').textContent = `₹${Number(data.summary.totalPaid).toFixed(2)}`;
+      document.getElementById('kpiTotalAmount').textContent = fmtINR(data.summary.totalBilled);
+      document.getElementById('kpiBilledSplit').textContent = `Shake: ${fmtINR(shakeSum)} | Products: ${fmtINR(prodSum)}`;
+      document.getElementById('kpiTotalPaid').textContent = fmtINR(data.summary.totalPaid);
+      document.getElementById('kpiPayCount').textContent = `${data.payments.length} payment(s) recorded`;
+      document.getElementById('kpiShakeCount').textContent = shakeTx.length;
+
+      const bal = Number(data.summary.totalBalance || 0);
       const balEl = document.getElementById('kpiTotalBalance');
-      const bal = Number(data.summary.totalBalance);
-      balEl.textContent = `₹${bal.toFixed(2)}`;
-      balEl.className = `val ${bal > 0 ? 'due' : 'settled'}`;
+      balEl.textContent = fmtINR(bal);
+      balEl.style.color = bal > 0 ? 'var(--danger)' : 'var(--success)';
+      document.getElementById('kpiBalCard').className = `kpi-card ${bal > 0 ? 'red' : 'green'}`;
+      document.getElementById('kpiBalNote').textContent = bal > 0 ? 'Amount due from customer' : 'All dues settled';
+      document.getElementById('dashStatusBadge').textContent = bal > 0 ? `Balance Due: ${fmtINR(bal)}` : 'Settled';
+      document.getElementById('dashStatusBadge').style.color = bal > 0 ? '#fca5a5' : '#34d399';
 
-      document.getElementById('dashTxBody').innerHTML = data.transactions
-        .map((t) => {
-          const details =
-            t.Entry_Type === 'Product Purchase' && t.items.length
-              ? t.items.map((i) => `${i.Product_Name} x${i.Quantity} (₹${i.Amount})`).join(', ')
-              : 'Morning Shake';
-          return `<tr><td>${t.date}</td><td>${t.Entry_Type}</td><td>${details}</td><td>₹${Number(t.Total_Amount).toFixed(2)}</td></tr>`;
-        })
-        .join('') || '<tr><td colspan="4">No transactions</td></tr>';
+      // Build chronological statement with running balance
+      const combined = [
+        ...data.transactions.map((t) => ({
+          date: t.date,
+          type: t.Entry_Type,
+          details:
+            t.Entry_Type === 'Product Purchase' && t.items?.length
+              ? t.items.map((i) => `${i.Product_Name} ×${i.Quantity} (${fmtINR(i.Amount)})`).join(', ')
+              : 'Morning Shake Visit',
+          billed: Number(t.Total_Amount || 0),
+          paid: 0
+        })),
+        ...data.payments.map((p) => ({
+          date: p.date,
+          type: 'Payment',
+          details: `Payment Received (${p.Payment_Mode || 'Cash'})`,
+          billed: 0,
+          paid: Number(p.Amount_Paid || 0)
+        }))
+      ].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
-      document.getElementById('dashPayBody').innerHTML = data.payments
-        .map((p) => `<tr><td>${p.date}</td><td>${p.Payment_Mode || '-'}</td><td>₹${Number(p.Amount_Paid).toFixed(2)}</td></tr>`)
-        .join('') || '<tr><td colspan="3">No payments</td></tr>';
+      let running = 0;
+      currentLedgerRows = combined.map((row) => {
+        running += row.billed - row.paid;
+        return { ...row, balance: running };
+      }).reverse();
+
+      renderStatementTable();
     }
+
+    function renderStatementTable() {
+      const rows = currentLedgerRows.filter((r) => activeLedgerFilter === 'ALL' || r.type === activeLedgerFilter);
+      document.getElementById('dashStatementBody').innerHTML = rows
+        .map((r) => {
+          const badgeClass =
+            r.type === 'Daily Shake' ? 'badge-shake' : r.type === 'Product Purchase' ? 'badge-prod' : 'badge-paid';
+          return `
+            <tr>
+              <td>${r.date}</td>
+              <td><span class="badge ${badgeClass}">${r.type}</span></td>
+              <td>${r.details}</td>
+              <td class="num">${r.billed ? fmtINR(r.billed) : '-'}</td>
+              <td class="num" style="color:var(--success);">${r.paid ? fmtINR(r.paid) : '-'}</td>
+              <td class="num"><strong>${fmtINR(r.balance)}</strong></td>
+            </tr>
+          `;
+        })
+        .join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No records found for this filter</td></tr>';
+    }
+
+    document.getElementById('ledgerFilters').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#ledgerFilters .pill').forEach((p) => p.classList.remove('active'));
+      e.target.classList.add('active');
+      activeLedgerFilter = e.target.dataset.filter;
+      renderStatementTable();
+    });
 
     document.getElementById('dashCustomerSelect').addEventListener('change', loadCustomerDashboard);
 
-    // Purchase Form + Monthly Dashboard
+    // Purchase Form & Dashboard
     document.getElementById('purForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const items = collectSubformItems(document.getElementById('purSubformRows'));
-      await api('/shop-purchases', {
-        method: 'POST',
-        body: JSON.stringify({
-          date: document.getElementById('purDate').value,
-          Total_Amount: Number(document.getElementById('purTotal').value),
-          items
-        })
-      });
-      document.getElementById('purSubformRows').innerHTML = createSubformRowHtml(true);
-      document.getElementById('purTotal').value = '';
-      showToast('Purchase saved');
-      await loadPurchaseDashboard();
+      try {
+        const items = collectSubformItems(document.getElementById('purSubformRows'));
+        if (!items.length) return showToast('Please add at least one product row', true);
+
+        await api('/shop-purchases', {
+          method: 'POST',
+          body: JSON.stringify({
+            date: document.getElementById('purDate').value,
+            Total_Amount: Number(document.getElementById('purTotal').value),
+            items
+          })
+        });
+        document.getElementById('purSubformRows').innerHTML = createSubformRowHtml();
+        document.getElementById('purTotal').value = '';
+        showToast('Stock purchase recorded');
+      } catch (err) {
+        showToast(err.message, true);
+      }
     });
 
     async function loadPurchaseDashboard() {
       const month = document.getElementById('purMonthFilter').value || 'ALL';
       const data = await api(`/purchase-dashboard?month=${encodeURIComponent(month)}`);
-      document.getElementById('purKpiSpend').textContent = `₹${Number(data.summary.totalAmount).toFixed(2)}`;
+      const total = Number(data.summary.totalAmount || 0);
+
+      document.getElementById('purKpiSpend').textContent = fmtINR(total);
+      document.getElementById('purKpiMonthLabel').textContent = month === 'ALL' ? 'All time purchases' : `Month: ${month}`;
       document.getElementById('purKpiUnits').textContent = data.summary.totalUnits;
+
+      const entries = Object.entries(data.summary.categoryTotals || {}).sort((a, b) => b[1] - a[1]);
+      if (entries.length) {
+        document.getElementById('purKpiTopCat').textContent = entries[0][0];
+        document.getElementById('purKpiTopCatAmt').textContent = fmtINR(entries[0][1]);
+      } else {
+        document.getElementById('purKpiTopCat').textContent = '-';
+        document.getElementById('purKpiTopCatAmt').textContent = '₹0.00';
+      }
+
+      document.getElementById('purCategoryBars').innerHTML = entries.length
+        ? entries
+            .map(([cat, amt]) => {
+              const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
+              return `
+                <div class="cat-bar-row">
+                  <div class="cat-bar-label"><span>${cat}</span><span>${fmtINR(amt)} (${pct}%)</span></div>
+                  <div class="cat-track"><div class="cat-fill" style="width:${pct}%"></div></div>
+                </div>
+              `;
+            })
+            .join('')
+        : '<div style="color:var(--muted); font-size:13px;">No purchases in selected period</div>';
 
       document.getElementById('purDashBody').innerHTML = data.items
         .map(
           (i) =>
-            `<tr><td>${i.date}</td><td>${i.Category}</td><td>${i.Product_Name}</td><td>${i.Quantity}</td><td>₹${Number(i.Amount).toFixed(2)}</td></tr>`
+            `<tr><td>${i.date}</td><td><span class="badge badge-prod">${i.Category}</span></td><td><strong>${i.Product_Name}</strong></td><td class="num">${i.Quantity}</td><td class="num">${fmtINR(i.Amount)}</td></tr>`
         )
-        .join('') || '<tr><td colspan="5">No purchases for selected period</td></tr>';
+        .join('') || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">No purchase items found</td></tr>';
     }
 
     document.getElementById('purMonthFilter').addEventListener('change', loadPurchaseDashboard);
@@ -647,14 +1286,22 @@
       refreshDropdowns();
     }
 
-    // Init
+    // Initialize
+    const badge = document.getElementById('connBadge');
+    if (IS_LIVE_BACKEND) {
+      badge.className = 'status-pill live';
+      badge.innerHTML = '<span class="dot"></span> Catalyst Connected';
+    }
+
     document.getElementById('txDate').value = todayStr();
     document.getElementById('payDate').value = todayStr();
     document.getElementById('purDate').value = todayStr();
     document.getElementById('purMonthFilter').value = currentMonthStr();
-    document.getElementById('purSubformRows').innerHTML = createSubformRowHtml(true);
+    document.getElementById('purSubformRows').innerHTML = createSubformRowHtml();
 
-    loadBootstrap().catch((err) => showToast(err.message));
+    loadBootstrap()
+      .then(() => loadCustomerDashboard())
+      .catch((err) => showToast(err.message, true));
   </script>
 </body>
 </html>
