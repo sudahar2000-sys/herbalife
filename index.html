@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutrition Shop Manager</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #182230;
+      --muted: #667085;
+      --primary: #1570ef;
+      --primary-hover: #175cd3;
+      --success: #067647;
+      --danger: #b42318;
+      --border: #d0d5dd;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: #101828; color: #fff; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav button {
+      background: #1d2939; color: #fff; border: 1px solid #344054;
+      padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    .nav button.active { background: var(--primary); border-color: var(--primary); }
+    main { max-width: 1050px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(16,24,40,0.05);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 17px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #344054; }
+    input, select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 14px; background: #fff;
+    }
+    .hidden { display: none !important; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #eef4ff; color: var(--primary); border: 1px solid #b2ccff; }
+    .btn-danger { background: #fef3f2; color: var(--danger); border: 1px solid #fecdca; }
+    .subform-box {
+      border: 1px dashed #98a2b3; border-radius: 8px; padding: 14px;
+      margin: 14px 0; background: #f9fafb;
+    }
+    .subform-row {
+      display: grid; grid-template-columns: 1.2fr 1.6fr 0.7fr 1fr auto;
+      gap: 8px; align-items: end; margin-bottom: 10px;
+    }
+    @media (max-width: 720px) {
+      .subform-row { grid-template-columns: 1fr; }
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: #fcfcfd; }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .val.due { color: var(--danger); }
+    .val.settled { color: var(--success); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #eaecf0; padding: 9px 8px; text-align: left; }
+    th { background: #f9fafb; color: #344054; }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: #101828; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nutrition Shop Manager</h1>
+    <nav class="nav">
+      <button type="button" class="active" data-tab="txTab">Daily Entry</button>
+      <button type="button" data-tab="payTab">Amount Paid</button>
+      <button type="button" data-tab="custDashTab">Customer Dashboard</button>
+      <button type="button" data-tab="custFormTab">Customer Form</button>
+      <button type="button" data-tab="prodFormTab">Products</button>
+      <button type="button" data-tab="purTab">Purchase & Dashboard</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. TABLE 3: DAILY TRANSACTION FORM (SHAKE + PRODUCT SUBFORM) -->
+    <section id="txTab" class="card tab-panel">
+      <h2>Customer Entry (Daily Shake / Product Purchase)</h2>
+      <form id="txForm">
+        <div class="grid">
+          <div>
+            <label>Customer Name *</label>
+            <select id="txCustomer" required></select>
+          </div>
+          <div>
+            <label>Date *</label>
+            <input type="date" id="txDate" required />
+          </div>
+          <div>
+            <label>Type *</label>
+            <select id="txType" required>
+              <option value="">-- Select Type --</option>
+              <option value="Daily Shake">Daily Shake</option>
+              <option value="Product Purchase">Product Purchase</option>
+            </select>
+          </div>
+          <div>
+            <label>Amount (Editable)</label>
+            <input type="number" step="0.01" id="txAmount" required />
+          </div>
+        </div>
+
+        <!-- Subform shown ONLY when Type = Product Purchase -->
+        <div id="txSubformBox" class="subform-box hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>Product Purchase Subform</strong>
+            <button type="button" class="btn btn-secondary" id="addTxItemBtn">+ Add Product Row</button>
+          </div>
+          <div id="txSubformRows"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn">Save Entry</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. TABLE 4: AMOUNT PAID FORM -->
+    <section id="payTab" class="card tab-panel hidden">
+      <h2>Amount Paid</h2>
+      <form id="payForm">
+        <div class="grid">
+          <div>
+            <label>Customer Name *</label>
+            <select id="payCustomer" required></select>
+          </div>
+          <div>
+            <label>Date *</label>
+            <input type="date" id="payDate" required />
+          </div>
+          <div>
+            <label>Amount Paid *</label>
+            <input type="number" step="0.01" id="payAmount" required />
+          </div>
+          <div>
+            <label>Payment Mode</label>
+            <select id="payMode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn">Record Payment</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. CUSTOMER DASHBOARD -->
+    <section id="custDashTab" class="card tab-panel hidden">
+      <h2>Customer Dashboard</h2>
+      <div class="grid" style="margin-bottom:14px;">
+        <div>
+          <label>Select Customer</label>
+          <select id="dashCustomerSelect"></select>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Total Amount</div>
+          <div class="val" id="kpiTotalAmount">₹0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Total Paid</div>
+          <div class="val settled" id="kpiTotalPaid">₹0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Total Balance</div>
+          <div class="val due" id="kpiTotalBalance">₹0.00</div>
+        </div>
+      </div>
+
+      <h3>Transactions</h3>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Type</th><th>Items / Details</th><th>Amount</th></tr>
+        </thead>
+        <tbody id="dashTxBody"></tbody>
+      </table>
+
+      <h3 style="margin-top:20px;">Payments Received</h3>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Mode</th><th>Amount Paid</th></tr>
+        </thead>
+        <tbody id="dashPayBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 4. TABLE 1: CUSTOMER FORM -->
+    <section id="custFormTab" class="card tab-panel hidden">
+      <h2>Customer Form</h2>
+      <form id="custForm">
+        <div class="grid">
+          <div><label>Name *</label><input type="text" id="cName" required /></div>
+          <div><label>Phone number *</label><input type="text" id="cPhone" required /></div>
+          <div><label>Herbalife ID</label><input type="text" id="cHid" /></div>
+          <div><label>Email</label><input type="email" id="cEmail" /></div>
+        </div>
+        <div style="margin-top:12px;">
+          <label>Address</label>
+          <input type="text" id="cAddress" />
+        </div>
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn">Save Customer</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. TABLE 2: PRODUCTS FORM -->
+    <section id="prodFormTab" class="card tab-panel hidden">
+      <h2>Products Master</h2>
+      <form id="prodForm">
+        <div class="grid">
+          <div>
+            <label>Category *</label>
+            <input type="text" id="pCategory" list="categoryList" placeholder="e.g., Formula1" required />
+            <datalist id="categoryList"></datalist>
+          </div>
+          <div><label>Product name *</label><input type="text" id="pName" required /></div>
+          <div><label>MRP *</label><input type="number" step="0.01" id="pMrp" required /></div>
+        </div>
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn">Add Product</button>
+        </div>
+      </form>
+
+      <h3 style="margin-top:22px;">Saved Products</h3>
+      <table>
+        <thead><tr><th>Category</th><th>Product Name</th><th>MRP</th></tr></thead>
+        <tbody id="prodTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 6. TABLE 5 & 5A: PURCHASE MODULE + MONTHLY PURCHASE DASHBOARD -->
+    <section id="purTab" class="card tab-panel hidden">
+      <h2>Purchase Module (Subform)</h2>
+      <form id="purForm">
+        <div class="grid" style="max-width:300px;">
+          <div>
+            <label>Date *</label>
+            <input type="date" id="purDate" required />
+          </div>
+          <div>
+            <label>Total Amount (Editable)</label>
+            <input type="number" step="0.01" id="purTotal" required />
+          </div>
+        </div>
+
+        <div class="subform-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>Purchase Items Subform</strong>
+            <button type="button" class="btn btn-secondary" id="addPurItemBtn">+ Add Purchase Row</button>
+          </div>
+          <div id="purSubformRows"></div>
+        </div>
+
+        <button type="submit" class="btn">Save Purchase</button>
+      </form>
+
+      <hr style="margin:26px 0; border:none; border-top:1px solid var(--border);" />
+
+      <h2>Purchase Dashboard (Monthly)</h2>
+      <div class="grid" style="max-width:300px; margin-bottom:14px;">
+        <div>
+          <label>Select Month</label>
+          <input type="month" id="purMonthFilter" />
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Monthly Purchase Spend</div>
+          <div class="val" id="purKpiSpend">₹0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Total Units Purchased</div>
+          <div class="val" id="purKpiUnits">0</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Category</th><th>Product Name</th><th>Qty</th><th>Amount</th></tr>
+        </thead>
+        <tbody id="purDashBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Replace with your Catalyst Advanced I/O Function URL
+    const API_BASE = '/server/nutrition_api';
+
+    let state = { customers: [], products: [] };
+
+    const todayStr = () => new Date().toISOString().split('T')[0];
+    const currentMonthStr = () => new Date().toISOString().slice(0, 7);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => (el.style.display = 'none'), 2800);
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    // Tabs
+    document.querySelectorAll('.nav button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(btn.dataset.tab).classList.remove('hidden');
+
+        if (btn.dataset.tab === 'custDashTab') loadCustomerDashboard();
+        if (btn.dataset.tab === 'purTab') loadPurchaseDashboard();
+      });
+    });
+
+    function getCategories() {
+      return [...new Set(state.products.map((p) => p.Category).filter(Boolean))];
+    }
+
+    function refreshDropdowns() {
+      const custOptions =
+        '<option value="">-- Select Customer --</option>' +
+        state.customers
+          .map((c) => `<option value="${c.ROWID}">${c.Customer_Name} (${c.Phone_Number})</option>`)
+          .join('');
+
+      document.getElementById('txCustomer').innerHTML = custOptions;
+      document.getElementById('payCustomer').innerHTML = custOptions;
+      document.getElementById('dashCustomerSelect').innerHTML =
+        state.customers
+          .map((c) => `<option value="${c.ROWID}">${c.Customer_Name} (${c.Phone_Number})</option>`)
+          .join('') || '<option value="">No customers yet</option>';
+
+      const cats = getCategories();
+      document.getElementById('categoryList').innerHTML = cats.map((c) => `<option value="${c}">`).join('');
+
+      document.getElementById('prodTableBody').innerHTML = state.products
+        .map((p) => `<tr><td>${p.Category}</td><td>${p.Product_Name}</td><td>₹${Number(p.MRP).toFixed(2)}</td></tr>`)
+        .join('');
+    }
+
+    function createSubformRowHtml(includeAmountInput = true) {
+      const cats = getCategories();
+      const catOpts = '<option value="">Category</option>' + cats.map((c) => `<option value="${c}">${c}</option>`).join('');
+      return `
+        <div class="subform-row">
+          <div>
+            <label>Category</label>
+            <select class="sf-cat">${catOpts}</select>
+          </div>
+          <div>
+            <label>Product</label>
+            <select class="sf-prod" disabled><option value="">Select Category first</option></select>
+          </div>
+          <div>
+            <label>Qty</label>
+            <input type="number" min="1" value="1" class="sf-qty" />
+          </div>
+          <div>
+            <label>Amount</label>
+            <input type="number" step="0.01" class="sf-amt" ${includeAmountInput ? '' : 'readonly'} />
+          </div>
+          <button type="button" class="btn btn-danger sf-remove">X</button>
+        </div>
+      `;
+    }
+
+    function bindSubformEvents(container, onRecalcTotal) {
+      container.addEventListener('change', (e) => {
+        const row = e.target.closest('.subform-row');
+        if (!row) return;
+
+        const catSel = row.querySelector('.sf-cat');
+        const prodSel = row.querySelector('.sf-prod');
+        const qtyInp = row.querySelector('.sf-qty');
+        const amtInp = row.querySelector('.sf-amt');
+
+        if (e.target.classList.contains('sf-cat')) {
+          const filtered = state.products.filter((p) => p.Category === catSel.value);
+          prodSel.disabled = !catSel.value;
+          prodSel.innerHTML =
+            '<option value="">-- Select Product --</option>' +
+            filtered.map((p) => `<option value="${p.ROWID}" data-mrp="${p.MRP}">${p.Product_Name}</option>`).join('');
+          amtInp.value = '';
+          onRecalcTotal();
+        }
+
+        if (e.target.classList.contains('sf-prod') || e.target.classList.contains('sf-qty')) {
+          const selectedOpt = prodSel.options[prodSel.selectedIndex];
+          const mrp = selectedOpt ? Number(selectedOpt.dataset.mrp || 0) : 0;
+          const qty = Math.max(1, Number(qtyInp.value || 1));
+          if (mrp > 0) {
+            amtInp.value = (mrp * qty).toFixed(2);
+          }
+          onRecalcTotal();
+        }
+      });
+
+      container.addEventListener('input', (e) => {
+        if (e.target.classList.contains('sf-amt')) onRecalcTotal();
+      });
+
+      container.addEventListener('click', (e) => {
+        if (e.target.classList.contains('sf-remove')) {
+          e.target.closest('.subform-row').remove();
+          onRecalcTotal();
+        }
+      });
+    }
+
+    function collectSubformItems(container) {
+      return [...container.querySelectorAll('.subform-row')]
+        .map((row) => ({
+          Category: row.querySelector('.sf-cat').value,
+          Product_ID: row.querySelector('.sf-prod').value,
+          Quantity: Number(row.querySelector('.sf-qty').value || 1),
+          Amount: Number(row.querySelector('.sf-amt').value || 0)
+        }))
+        .filter((i) => i.Category && i.Product_ID);
+    }
+
+    function recalcTxTotal() {
+      if (document.getElementById('txType').value !== 'Product Purchase') return;
+      const sum = collectSubformItems(document.getElementById('txSubformRows')).reduce(
+        (acc, it) => acc + Number(it.Amount || 0),
+        0
+      );
+      document.getElementById('txAmount').value = sum.toFixed(2);
+    }
+
+    function recalcPurTotal() {
+      const sum = collectSubformItems(document.getElementById('purSubformRows')).reduce(
+        (acc, it) => acc + Number(it.Amount || 0),
+        0
+      );
+      document.getElementById('purTotal').value = sum.toFixed(2);
+    }
+
+    // Type Show/Hide Logic on Table 3
+    document.getElementById('txType').addEventListener('change', (e) => {
+      const type = e.target.value;
+      const subBox = document.getElementById('txSubformBox');
+      const rowsBox = document.getElementById('txSubformRows');
+      const amtInp = document.getElementById('txAmount');
+
+      if (type === 'Daily Shake') {
+        subBox.classList.add('hidden');
+        rowsBox.innerHTML = '';
+        amtInp.value = '300';
+      } else if (type === 'Product Purchase') {
+        subBox.classList.remove('hidden');
+        if (!rowsBox.children.length) {
+          rowsBox.insertAdjacentHTML('beforeend', createSubformRowHtml(true));
+        }
+        recalcTxTotal();
+      } else {
+        subBox.classList.add('hidden');
+        amtInp.value = '';
+      }
+    });
+
+    document.getElementById('addTxItemBtn').addEventListener('click', () => {
+      document.getElementById('txSubformRows').insertAdjacentHTML('beforeend', createSubformRowHtml(true));
+    });
+
+    document.getElementById('addPurItemBtn').addEventListener('click', () => {
+      document.getElementById('purSubformRows').insertAdjacentHTML('beforeend', createSubformRowHtml(true));
+    });
+
+    bindSubformEvents(document.getElementById('txSubformRows'), recalcTxTotal);
+    bindSubformEvents(document.getElementById('purSubformRows'), recalcPurTotal);
+
+    // Submit Customer Form
+    document.getElementById('custForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/customers', {
+        method: 'POST',
+        body: JSON.stringify({
+          Customer_Name: document.getElementById('cName').value,
+          Phone_Number: document.getElementById('cPhone').value,
+          Address: document.getElementById('cAddress').value,
+          Herbalife_ID: document.getElementById('cHid').value,
+          Email: document.getElementById('cEmail').value
+        })
+      });
+      e.target.reset();
+      await loadBootstrap();
+      showToast('Customer saved');
+    });
+
+    // Submit Product Form
+    document.getElementById('prodForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/products', {
+        method: 'POST',
+        body: JSON.stringify({
+          Category: document.getElementById('pCategory').value,
+          Product_Name: document.getElementById('pName').value,
+          MRP: Number(document.getElementById('pMrp').value)
+        })
+      });
+      e.target.reset();
+      await loadBootstrap();
+      showToast('Product added');
+    });
+
+    // Submit Transaction Form
+    document.getElementById('txForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const entryType = document.getElementById('txType').value;
+      const items = entryType === 'Product Purchase' ? collectSubformItems(document.getElementById('txSubformRows')) : [];
+
+      await api('/transactions', {
+        method: 'POST',
+        body: JSON.stringify({
+          Customer_ID: document.getElementById('txCustomer').value,
+          date: document.getElementById('txDate').value,
+          Entry_Type: entryType,
+          Total_Amount: Number(document.getElementById('txAmount').value),
+          items
+        })
+      });
+
+      document.getElementById('txType').value = '';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txSubformBox').classList.add('hidden');
+      document.getElementById('txSubformRows').innerHTML = '';
+      showToast('Transaction saved');
+    });
+
+    // Submit Amount Paid Form
+    document.getElementById('payForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/payments', {
+        method: 'POST',
+        body: JSON.stringify({
+          Customer_ID: document.getElementById('payCustomer').value,
+          date: document.getElementById('payDate').value,
+          Amount_Paid: Number(document.getElementById('payAmount').value),
+          Payment_Mode: document.getElementById('payMode').value
+        })
+      });
+      document.getElementById('payAmount').value = '';
+      showToast('Payment recorded');
+    });
+
+    // Customer Dashboard
+    async function loadCustomerDashboard() {
+      const cid = document.getElementById('dashCustomerSelect').value;
+      if (!cid) return;
+      const data = await api(`/customer-dashboard/${cid}`);
+
+      document.getElementById('kpiTotalAmount').textContent = `₹${Number(data.summary.totalBilled).toFixed(2)}`;
+      document.getElementById('kpiTotalPaid').textContent = `₹${Number(data.summary.totalPaid).toFixed(2)}`;
+      const balEl = document.getElementById('kpiTotalBalance');
+      const bal = Number(data.summary.totalBalance);
+      balEl.textContent = `₹${bal.toFixed(2)}`;
+      balEl.className = `val ${bal > 0 ? 'due' : 'settled'}`;
+
+      document.getElementById('dashTxBody').innerHTML = data.transactions
+        .map((t) => {
+          const details =
+            t.Entry_Type === 'Product Purchase' && t.items.length
+              ? t.items.map((i) => `${i.Product_Name} x${i.Quantity} (₹${i.Amount})`).join(', ')
+              : 'Morning Shake';
+          return `<tr><td>${t.date}</td><td>${t.Entry_Type}</td><td>${details}</td><td>₹${Number(t.Total_Amount).toFixed(2)}</td></tr>`;
+        })
+        .join('') || '<tr><td colspan="4">No transactions</td></tr>';
+
+      document.getElementById('dashPayBody').innerHTML = data.payments
+        .map((p) => `<tr><td>${p.date}</td><td>${p.Payment_Mode || '-'}</td><td>₹${Number(p.Amount_Paid).toFixed(2)}</td></tr>`)
+        .join('') || '<tr><td colspan="3">No payments</td></tr>';
+    }
+
+    document.getElementById('dashCustomerSelect').addEventListener('change', loadCustomerDashboard);
+
+    // Purchase Form + Monthly Dashboard
+    document.getElementById('purForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const items = collectSubformItems(document.getElementById('purSubformRows'));
+      await api('/shop-purchases', {
+        method: 'POST',
+        body: JSON.stringify({
+          date: document.getElementById('purDate').value,
+          Total_Amount: Number(document.getElementById('purTotal').value),
+          items
+        })
+      });
+      document.getElementById('purSubformRows').innerHTML = createSubformRowHtml(true);
+      document.getElementById('purTotal').value = '';
+      showToast('Purchase saved');
+      await loadPurchaseDashboard();
+    });
+
+    async function loadPurchaseDashboard() {
+      const month = document.getElementById('purMonthFilter').value || 'ALL';
+      const data = await api(`/purchase-dashboard?month=${encodeURIComponent(month)}`);
+      document.getElementById('purKpiSpend').textContent = `₹${Number(data.summary.totalAmount).toFixed(2)}`;
+      document.getElementById('purKpiUnits').textContent = data.summary.totalUnits;
+
+      document.getElementById('purDashBody').innerHTML = data.items
+        .map(
+          (i) =>
+            `<tr><td>${i.date}</td><td>${i.Category}</td><td>${i.Product_Name}</td><td>${i.Quantity}</td><td>₹${Number(i.Amount).toFixed(2)}</td></tr>`
+        )
+        .join('') || '<tr><td colspan="5">No purchases for selected period</td></tr>';
+    }
+
+    document.getElementById('purMonthFilter').addEventListener('change', loadPurchaseDashboard);
+
+    async function loadBootstrap() {
+      state = await api('/bootstrap');
+      refreshDropdowns();
+    }
+
+    // Init
+    document.getElementById('txDate').value = todayStr();
+    document.getElementById('payDate').value = todayStr();
+    document.getElementById('purDate').value = todayStr();
+    document.getElementById('purMonthFilter').value = currentMonthStr();
+    document.getElementById('purSubformRows').innerHTML = createSubformRowHtml(true);
+
+    loadBootstrap().catch((err) => showToast(err.message));
+  </script>
+</body>
+</html>
